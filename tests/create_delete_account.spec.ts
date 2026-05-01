@@ -1,0 +1,32 @@
+import { test, expect } from '@playwright/test';
+
+test('test', async ({ page }) => {
+  await page.goto('https://www.qaplayground.com/bank');
+  await page.getByTestId('username-input').click();
+  await page.getByTestId('username-input').fill('admin');
+  await page.getByTestId('password-input').click();
+  await page.getByTestId('password-input').fill('admin123');
+  await page.getByTestId('password-input').press('Enter');
+  await page.getByTestId('login-button').click();
+  await page.getByTestId('nav-transactions').click();
+  await expect(page.locator('#recent-transactions-title')).toContainText('Recent Transactions');
+  await page.getByTestId('nav-dashboard').click();
+  await expect(page.locator('#pinned-accounts-title')).toContainText('Pinned Accounts');
+  await expect(page.locator('#accounts-overview-title')).toContainText('Accounts Overview');
+  await expect(page.getByRole('cell', { name: '+$' })).toBeVisible();
+  await page.getByTestId('quick-add-account').click();
+  await page.getByTestId('account-name-input').click();
+  await page.getByTestId('account-name-input').fill('CheckingNew');
+  await page.getByTestId('account-type-select').click();
+  await page.getByRole('option', { name: 'Checking Account' }).click();
+  await page.getByTestId('initial-balance-input').click();
+  await page.getByTestId('initial-balance-input').fill('2000');
+  await page.locator('div').filter({ hasText: /^Enable Overdraft Protection$/ }).click();
+  await page.getByTestId('overdraft-checkbox').click();
+  await page.getByTestId('save-account-button').click();
+  await expect(page.getByLabel('Notifications alt+T').getByRole('listitem')).toContainText('Account created successfully!');
+  await expect(page.getByTestId(/account-name-link-id_.*/).nth(1)).toContainText('CheckingNew');
+  await page.getByTestId(/delete-account-id_.*/).nth(1).click();
+  await page.getByTestId('confirm-delete-button').click();
+  await expect(page.getByLabel('Notifications alt+T').getByRole('list')).toContainText('Account deleted successfully.');
+});
